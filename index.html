@@ -382,7 +382,7 @@ header{
       <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
         <div>
           <h2 style="font-size:17px;margin-bottom:3px;background:var(--rainbow);-webkit-background-clip:text;background-clip:text;color:transparent">মায়া AI বন্ধু</h2>
-          <p style="font-size:12px;color:var(--muted)">লিখুন বা বলুন — মায়া বাংলায় কথা বলে উত্তর দেবে</p>
+          <p style="font-size:12px;color:var(--muted)">যেকোনো প্রশ্ন করুন — মায়া বাংলায় ভেবে উত্তর বলবে</p>
         </div>
         <button class="toggle on" id="toggleAIVoice" title="AI ভয়েস চালু/বন্ধ"></button>
       </div>
@@ -391,7 +391,7 @@ header{
         <button class="icon-btn" id="aiMicBtn" title="বাংলায় কথা বলে প্রশ্ন করুন" style="width:44px;height:44px;color:var(--pink)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         </button>
-        <input id="aiInput" placeholder="মায়া AI-কে বাংলায় জিজ্ঞেস করুন..." style="flex:1;padding:12px 14px;border-radius:24px;background:var(--card);border:1px solid var(--border);outline:none;font-size:14px">
+        <input id="aiInput" placeholder="যেকোনো প্রশ্ন করুন (যেমন: পদ্মা সেতু, ২৫+২৫, গল্প)..." style="flex:1;padding:12px 14px;border-radius:24px;background:var(--card);border:1px solid var(--border);outline:none;font-size:14px">
         <button class="send-btn" id="aiSendBtn" title="পাঠান">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
@@ -531,11 +531,14 @@ header{
 <!-- MODALS -->
 <div class="modal" id="newChatModal">
   <div class="modal-card">
-    <h2>নতুন চ্যাট শুরু করুন</h2>
-    <div class="field"><label>বন্ধুর মোবাইল নম্বর দিয়ে খুঁজুন</label><input id="newChatPhone" type="tel" placeholder="01XXXXXXXXX" maxlength="16"></div>
-    <div class="field"><label>নাম (নতুন নম্বর হলে)</label><input id="newChatName" placeholder="যেমন: রহিম আহমেদ" maxlength="30"></div>
+    <h2>নতুন চ্যাট / বন্ধু যোগ</h2>
+    <div class="field"><label>বন্ধুর মোবাইল নম্বর দিন</label><input id="newChatPhone" type="tel" placeholder="01XXXXXXXXX" maxlength="16"></div>
+    <div class="field"><label>বন্ধুর নাম</label><input id="newChatName" placeholder="যেমন: রহিম আহমেদ" maxlength="30"></div>
     <button class="btn-primary" id="btnCreateChat" style="margin-bottom:14px">চ্যাট শুরু করুন</button>
-    <div class="section-title" style="margin-top:4px">MAYA CHAT ইউজাররা</div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="section-title" style="margin:4px 0">MAYA CHAT ইউজাররা</div>
+      <button id="btnRefreshUsers" style="font-size:12px;color:var(--accent);font-weight:700">🔄 রিফ্রেশ</button>
+    </div>
     <div id="registeredUsersList" style="max-height:170px;overflow-y:auto"></div>
     <button class="btn-secondary" data-close="newChatModal">বন্ধ করুন</button>
   </div>
@@ -646,7 +649,7 @@ header{
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  getFirestore, collection, doc, setDoc, getDoc, addDoc, deleteDoc,
+  getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc,
   query, where, orderBy, limit, onSnapshot
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -691,7 +694,7 @@ let liveStatuses = [];
 /** @type {any[]} */
 let callHistory = loadLocalCalls();
 let aiMessages = [
-  { text:"হ্যালো! আমি আপনার মায়া AI বন্ধু। বাংলায় যেকোনো প্রশ্ন করুন—আমি কথা বলে উত্তর দেব!", mine:false }
+  { text:"হ্যালো! আমি আপনার মায়া AI বন্ধু। যেকোনো প্রশ্ন করুন—যেমন পদ্মা সেতু, বাংলাদেশ, বিজ্ঞান, অঙ্ক বা গল্প—আমি বাংলায় উত্তর দেব ও শোনাব!", mine:false }
 ];
 
 /** @type {string|null} */
@@ -709,6 +712,7 @@ let recSeconds = 0;
 let callTimer = null;
 /** @type {any} */
 let statusTimer = null;
+let firebaseReady = false;
 
 /** @type {any} */
 let unsubGlobal = null;
@@ -725,6 +729,7 @@ let unsubMessages = null;
 function normalizePhone(raw){
   let p = String(raw || "").replace(/[^\d+]/g, "");
   if(/^01\d{9}$/.test(p)) p = "+880" + p.slice(1);
+  else if(/^1\d{9}$/.test(p)) p = "+880" + p;
   else if(/^8801\d{9}$/.test(p)) p = "+" + p;
   return p;
 }
@@ -758,6 +763,7 @@ function loadLocalCalls(){
  * @param {string} msg
  */
 function setConnStatus(ok, msg){
+  firebaseReady = ok;
   const dot = document.getElementById("connDot");
   const txt = document.getElementById("connText");
   if(dot) dot.className = ok ? "dot-online" : "dot-online dot-offline";
@@ -768,7 +774,7 @@ function showSetupHelp(reason){
   const box = document.getElementById("setupAlert");
   if(!box) return;
   box.classList.remove("hidden");
-  box.textContent = "Firebase সেটআপ বাকি: " + reason + " (Firebase Console থেকে Firestore Database ও Anonymous Auth চালু করুন)";
+  box.textContent = "Firebase সেটআপ বাকি: " + reason + " — দয়া করে Firebase Console থেকে Anonymous Authentication ও Firestore Database (Rules) চালু করুন।";
 }
 
 function playPing(){
@@ -822,8 +828,13 @@ async function startAppSession(){
   setConnStatus(false, "Firebase-এ যুক্ত হচ্ছে...");
   try{
     if(!auth.currentUser) await signInAnonymously(auth);
-  }catch(err){
-    console.warn("Auth notice:", err);
+  }catch(/** @type {any} */ authErr){
+    console.warn("Auth error:", authErr);
+    if(authErr?.code === "auth/operation-not-allowed" || authErr?.code === "auth/admin-restricted-operation"){
+      setConnStatus(false, "Anonymous Auth বন্ধ");
+      showSetupHelp("Authentication → Anonymous চালু করুন");
+      return;
+    }
   }
 
   try{
@@ -1201,8 +1212,8 @@ async function sendMessageToFirestore(payload){
       updatedAtMs: Date.now()
     }, { merge: true });
     playPing();
-  }catch(err){
-    alert("মেসেজ পাঠানো যায়নি। Firebase Firestore চালু আছে কি না দেখুন।");
+  }catch(/** @type {any} */ err){
+    alert("মেসেজ পাঠানো যায়নি (" + (err?.code || "Error") + ")। Firebase Console চালু আছে কিনা দেখুন।");
   }
 }
 
@@ -1345,9 +1356,11 @@ document.getElementById("btnCancelReply")?.addEventListener("click", cancelReply
  */
 async function startDM(friendPhone, friendName){
   const norm = normalizePhone(friendPhone);
-  if(!norm || norm === currentUser.phone){ alert("অন্য কোনো মোবাইল নম্বর দিন।"); return; }
+  if(!norm || norm.length < 6){ alert("সঠিক মোবাইল নম্বর দিন (যেমন 017XXXXXXXX)।"); return; }
+  if(norm === currentUser.phone){ alert("আপনার নিজের নম্বর না দিয়ে বন্ধুর নম্বর দিন।"); return; }
+
   const dmId = [currentUser.phone, norm].sort().join("__");
-  await setDoc(doc(db, "chats", dmId), {
+  const dmDoc = {
     id: dmId,
     isGroup: false,
     members: [currentUser.phone, norm],
@@ -1356,17 +1369,33 @@ async function startDM(friendPhone, friendName){
       [norm]: friendName || norm
     },
     updatedAtMs: Date.now()
-  }, { merge: true });
-  closeModal("newChatModal");
-  openChat(dmId);
+  };
+
+  try{
+    if(!auth.currentUser) await signInAnonymously(auth).catch(() => {});
+    await setDoc(doc(db, "chats", dmId), dmDoc, { merge: true });
+    if(!myChatsList.some(/** @param {any} c */ c => c.id === dmId)){
+      myChatsList.unshift(dmDoc);
+      renderChats();
+    }
+    closeModal("newChatModal");
+    openChat(dmId);
+  }catch(/** @type {any} */ err){
+    console.error(err);
+    alert("বন্ধু যোগ করা যায়নি (" + (err?.code || err?.message || "Error") + ")। দয়া করে আগে Firebase Console-এ Anonymous Auth ও Firestore চালু করুন।");
+  }
 }
 
 function renderRegisteredUsers(){
   const box = document.getElementById("registeredUsersList");
   if(!box) return;
   box.innerHTML = "";
+  if(!firebaseReady){
+    box.innerHTML = `<p style="font-size:12px;color:#ffb4c0;padding:8px 0">⚠️ সার্ভার যুক্ত হয়নি। Firebase Console থেকে Anonymous Login ও Firestore চালু করুন।</p>`;
+    return;
+  }
   if(!allUsers.length){
-    box.innerHTML = `<p style="font-size:12px;color:var(--muted);padding:8px 0">এখনো অন্য কোনো ইউজার লগইন করেননি। বন্ধুকে আপনার অ্যাপের লিংক পাঠান!</p>`;
+    box.innerHTML = `<p style="font-size:12px;color:var(--muted);padding:8px 0">এখনো অন্য কেউ লগইন করেননি। তবে উপরে বন্ধুর নম্বর ও নাম লিখে সরাসরি চ্যাট তৈরি করতে পারবেন!</p>`;
     return;
   }
   allUsers.forEach(/** @param {any} u */ u => {
@@ -1389,6 +1418,17 @@ function renderRegisteredUsers(){
   });
 }
 
+document.getElementById("btnRefreshUsers")?.addEventListener("click", async () => {
+  try{
+    const snap = await getDocs(query(collection(db, "users"), limit(50)));
+    allUsers = snap.docs.map(/** @param {any} d */ d => d.data()).filter(/** @param {any} u */ u => u.phone !== currentUser.phone);
+    setConnStatus(true, "রিয়েল-টাইম অনলাইন");
+    renderRegisteredUsers();
+  }catch(/** @type {any} */ err){
+    alert("ইউজার তালিকা লোড হয়নি: " + (err?.code || "Firebase Error"));
+  }
+});
+
 document.getElementById("fabBtn")?.addEventListener("click", () => {
   renderRegisteredUsers();
   document.getElementById("newChatModal")?.classList.add("open");
@@ -1399,9 +1439,10 @@ document.getElementById("btnCreateChat")?.addEventListener("click", () => {
   const phone = phoneEl.value.trim();
   const name = nameEl.value.trim();
   if(!phone){ alert("বন্ধুর মোবাইল নম্বর দিন।"); return; }
-  phoneEl.value = "";
-  nameEl.value = "";
-  startDM(phone, name);
+  startDM(phone, name).then(() => {
+    phoneEl.value = "";
+    nameEl.value = "";
+  });
 });
 
 /* CREATE REAL-TIME GROUP */
@@ -1431,14 +1472,21 @@ document.getElementById("btnCreateGroup")?.addEventListener("click", async () =>
   const picked = [...document.querySelectorAll("#groupMembersPick input:checked")].map(/** @param {Element} i */ i => (/** @type {HTMLInputElement} */ (i)).value);
   const members = [...new Set([currentUser.phone, ...picked])];
   const grpId = "grp_" + Date.now();
-  await setDoc(doc(db, "chats", grpId), {
+  const grpDoc = {
     id: grpId, name, isGroup: true, members,
     lastMessage: `${currentUser.name} গ্রুপ তৈরি করেছেন`,
     lastTime: nowTime(), updatedAtMs: Date.now()
-  });
-  grpInput.value = "";
-  closeModal("newGroupModal");
-  openChat(grpId);
+  };
+  try{
+    await setDoc(doc(db, "chats", grpId), grpDoc);
+    myChatsList.unshift(grpDoc);
+    renderChats();
+    grpInput.value = "";
+    closeModal("newGroupModal");
+    openChat(grpId);
+  }catch(/** @type {any} */ err){
+    alert("গ্রুপ তৈরি করা যায়নি: " + (err?.code || "Firebase Error"));
+  }
 });
 
 /* REAL-TIME STATUS */
@@ -1520,13 +1568,17 @@ document.getElementById("btnPostStatus")?.addEventListener("click", async () => 
   const input = /** @type {HTMLTextAreaElement} */ (document.getElementById("statusTextInput"));
   const txt = input.value.trim();
   if(!txt) return;
-  await addDoc(collection(db, "statuses"), {
-    phone: currentUser.phone, name: currentUser.name, text: txt,
-    bg: selectedStatusColor, time: nowTime(), createdAtMs: Date.now()
-  });
-  input.value = "";
-  closeModal("statusModal");
-  switchPage("status");
+  try{
+    await addDoc(collection(db, "statuses"), {
+      phone: currentUser.phone, name: currentUser.name, text: txt,
+      bg: selectedStatusColor, time: nowTime(), createdAtMs: Date.now()
+    });
+    input.value = "";
+    closeModal("statusModal");
+    switchPage("status");
+  }catch(/** @type {any} */ err){
+    alert("স্ট্যাটাস দেওয়া যায়নি: " + (err?.code || "Firebase Error"));
+  }
 });
 
 /* CALLING SCREEN */
@@ -1586,7 +1638,7 @@ function renderCalls(){
   });
 }
 
-/* MAYA AI ASSISTANT */
+/* SMART MAYA AI ASSISTANT (MATH + CONVERSATION + LIVE BANGLA WIKIPEDIA) */
 function renderAI(){
   const box = document.getElementById("aiMessages");
   if(!box) return;
@@ -1596,7 +1648,7 @@ function renderAI(){
     const b = document.createElement("div"); b.className = "msg";
     const t = document.createElement("div"); t.textContent = m.text;
     b.appendChild(t);
-    if(!m.mine){
+    if(!m.mine && !m.loading){
       const sb = document.createElement("button"); sb.className = "ai-speak-btn"; sb.textContent = "🔊 শুনুন";
       sb.addEventListener("click", /** @param {MouseEvent} e */ e => { e.stopPropagation(); speakBangla(m.text); });
       b.appendChild(sb);
@@ -1606,34 +1658,98 @@ function renderAI(){
   box.scrollTop = box.scrollHeight;
 }
 
-/** @param {string} q */
-function getBanglaAIReply(q){
-  const l = q.toLowerCase();
-  if(l.includes("সালাম") || l.includes("হ্যালো") || l.includes("হাই") || l.includes("hi") || l.includes("hello"))
-    return `ওয়ালাইকুম আসসালাম ${currentUser.name}! আমি MAYA CHAT-এর মায়া AI বন্ধু। কীভাবে সাহায্য করতে পারি?`;
-  if(l.includes("কেমন আছ")) return "আমি একদম ভালো আছি! আশা করি আপনিও ভালো আছেন।";
-  if(l.includes("সময়") || l.includes("কটা বাজে") || l.includes("time")) return `এখন সময় হলো ${nowTime()}।`;
-  if(l.includes("তারিখ") || l.includes("আজ কি বার"))
-    return `আজকের তারিখ: ${new Date().toLocaleDateString("bn-BD", { weekday:"long", year:"numeric", month:"long", day:"numeric" })}।`;
-  if(l.includes("তোমার নাম") || l.includes("তুমি কে")) return "আমার নাম মায়া AI বন্ধু!";
-  if(l.includes("ধন্যবাদ") || l.includes("thanks")) return "আপনাকেও অনেক ধন্যবাদ!";
-  return `আপনি বলেছেন: "${q}"। দারুণ! আরও কিছু জানতে চাইলে বলুন।`;
+/** @param {string} str */
+function tryBanglaMath(str){
+  const bnToEn = str.replace(/[০-৯]/g, /** @param {string} d */ d => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+  const m = bnToEn.trim().match(/^(-?\d+(?:\.\d+)?)\s*([+\-*/×÷])\s*(-?\d+(?:\.\d+)?)$/);
+  if(!m) return null;
+  const a = parseFloat(m[1]), op = m[2], b = parseFloat(m[3]);
+  let res = 0;
+  if(op === "+") res = a + b;
+  else if(op === "-") res = a - b;
+  else if(op === "*" || op === "×") res = a * b;
+  else if(op === "/" || op === "÷"){
+    if(b === 0) return "শূন্য দিয়ে ভাগ করা যায় না!";
+    res = Math.round((a / b) * 1000) / 1000;
+  }
+  const bnRes = String(res).replace(/\d/g, /** @param {string} d */ d => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+  return `হিসাবের উত্তর হলো: ${bnRes}।`;
 }
 
-function sendAI(){
+/** @param {string} q */
+async function fetchBanglaWiki(q){
+  const topic = q
+    .replace(/সম্পর্কে বলো|সম্পর্কে বল|কাকে বলে|মানে কি|মানে কী|বলো তো|বলো|কিভাবে|কীভাবে|কী|কি|কে|কোথায়|কবে|কেন|\?/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if(topic.length < 2) return null;
+  try{
+    const sRes = await fetch(`https://bn.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(topic)}&srlimit=1&utf8=1&format=json&origin=*`);
+    const sData = await sRes.json();
+    const hit = sData?.query?.search?.[0];
+    if(!hit) return null;
+    const eRes = await fetch(`https://bn.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=2&titles=${encodeURIComponent(hit.title)}&format=json&origin=*`);
+    const eData = await eRes.json();
+    const pages = eData?.query?.pages || {};
+    const firstPage = Object.values(pages)[0];
+    const extract = /** @type {any} */ (firstPage)?.extract?.trim();
+    if(extract && extract.length > 15) return extract;
+  }catch(e){}
+  return null;
+}
+
+/** @param {string} q */
+async function getSmartAIReply(q){
+  const mathAns = tryBanglaMath(q);
+  if(mathAns) return mathAns;
+
+  const l = q.toLowerCase();
+  if(l.includes("সালাম") || l.includes("হ্যালো") || l.includes("হাই") || l.includes("hi") || l.includes("hello"))
+    return `ওয়ালাইকুম আসসালাম ${currentUser.name}! বলুন, আজ আমি আপনাকে কীভাবে সাহায্য করতে পারি?`;
+  if(l.includes("কেমন আছ"))
+    return "আমি একদম ভালো আছি! আপনি কেমন আছেন এবং আপনার দিন কেমন কাটছে?";
+  if(l.includes("ভালো আছি") || l.includes("আলহামদুলিল্লাহ"))
+    return "শুনে খুব ভালো লাগলো! আল্লাহ আপনাকে সবসময় সুস্থ ও ভালো রাখুন।";
+  if(l.includes("মন খারাপ") || l.includes("কষ্ট") || l.includes("দুঃখ"))
+    return "মন খারাপ করবেন না! প্রতিটি কঠিন সময়ের পরেই সুন্দর সময় আসে। একটু বিশ্রাম নিন আর নিজের প্রিয় কাজ করুন।";
+  if(l.includes("সময়") || l.includes("কটা বাজে") || l.includes("time"))
+    return `এখন সময় হলো ${nowTime()}।`;
+  if(l.includes("তারিখ") || l.includes("আজ কি বার") || l.includes("আজকের দিন"))
+    return `আজ ${new Date().toLocaleDateString("bn-BD", { weekday:"long", year:"numeric", month:"long", day:"numeric" })}।`;
+  if(l.includes("তোমার নাম") || l.includes("তুমি কে"))
+    return "আমার নাম মায়া AI! আমি MAYA CHAT-এর বাংলা সহকারী। যেকোনো প্রশ্ন, অঙ্ক বা তথ্য জানতে আমাকে জিজ্ঞেস করতে পারেন।";
+  if(l.includes("কি করতে পার") || l.includes("কী করতে পার"))
+    return "আমি বাংলায় যেকোনো বিষয়ে তথ্য খুঁজে দিতে পারি, অঙ্ক কষে দিতে পারি, গল্প-কৌতুক শোনাতে পারি এবং আপনার সাথে কথা বলতে পারি!";
+  if(l.includes("গল্প"))
+    return "একবার এক ছোট্ট পাখি প্রতিদিন সমুদ্রে এক ফোঁটা করে পানি ফেলত। সবাই হাসলেও পাখিটি বলেছিল—আমার চেষ্টাই আমার পরিচয়! তাই ছোট হলেও প্রতিদিন একটু করে এগিয়ে যান।";
+  if(l.includes("কৌতুক") || l.includes("জোকস"))
+    return "শিক্ষক: বলো তো, পৃথিবী কেন ঘোরে? ছাত্র: স্যার, আমার তো মনে হয় পরীক্ষার প্রশ্ন দেখে মাথা ঘুরছে!";
+  if(l.includes("ভালোবাস"))
+    return "ভালোবাসা ও সম্মান মানুষকে সবচেয়ে সুন্দর করে তোলে! আপনার আপনজনদের সবসময় খোঁজ রাখবেন।";
+  if(l.includes("ধন্যবাদ") || l.includes("thanks"))
+    return "আপনাকেও অসংখ্য ধন্যবাদ! যেকোনো সময় আমাকে ডাকতে পারেন।";
+
+  const wikiAns = await fetchBanglaWiki(q);
+  if(wikiAns) return wikiAns;
+
+  return "এই প্রশ্নের নির্দিষ্ট উত্তর আমার কাছে এখন নেই। তবে আপনি আমাকে যেকোনো পরিচিত বিষয় (যেমন: বাংলাদেশ, পদ্মা সেতু, বিজ্ঞান), সহজ অঙ্ক (যেমন ৫০+২৫), সময় বা গল্প জিজ্ঞেস করলে এখনই উত্তর দিতে পারব!";
+}
+
+async function sendAI(){
   const input = /** @type {HTMLInputElement} */ (document.getElementById("aiInput"));
   const q = input.value.trim();
   if(!q) return;
   input.value = "";
   aiMessages.push({ text:q, mine:true });
+  aiMessages.push({ text:"মায়া চিন্তা করছে...", mine:false, loading:true });
   renderAI();
-  setTimeout(() => {
-    const ans = getBanglaAIReply(q);
-    aiMessages.push({ text:ans, mine:false });
-    renderAI();
-    if(settings.aiVoice) speakBangla(ans);
-    else playPing();
-  }, 500);
+
+  const ans = await getSmartAIReply(q);
+  aiMessages = aiMessages.filter(/** @param {any} m */ m => !m.loading);
+  aiMessages.push({ text:ans, mine:false });
+  renderAI();
+  if(settings.aiVoice) speakBangla(ans);
+  else playPing();
 }
 document.getElementById("aiSendBtn")?.addEventListener("click", sendAI);
 document.getElementById("aiInput")?.addEventListener("keydown", /** @param {KeyboardEvent} e */ e => { if(e.key === "Enter") sendAI(); });
