@@ -35,8 +35,29 @@ jobs:
           cp index.html www/index.html
           npm init -y
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --save-dev @capacitor/assets@latest sharp
           npx cap init "MAYA CHAT" "com.mayachat.app" --web-dir www
           npx cap add android
+
+      - name: Generate MAYA CHAT Premium Icon & Splash
+        run: |
+          node -e '
+          const sharp = require("sharp");
+          const fs = require("fs");
+          (async () => {
+            fs.mkdirSync("assets", { recursive: true });
+            const bg1024 = Buffer.from("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"1024\"><defs><radialGradient id=\"b\" cx=\"50%\" cy=\"35%\" r=\"70%\"><stop offset=\"0%\" stop-color=\"#1e1538\"/><stop offset=\"100%\" stop-color=\"#090b12\"/></radialGradient></defs><rect width=\"1024\" height=\"1024\" fill=\"url(#b)\"/></svg>");
+            const bg2732 = Buffer.from("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"2732\" height=\"2732\"><defs><radialGradient id=\"s\" cx=\"50%\" cy=\"45%\" r=\"65%\"><stop offset=\"0%\" stop-color=\"#1e1538\"/><stop offset=\"100%\" stop-color=\"#090b12\"/></radialGradient></defs><rect width=\"2732\" height=\"2732\" fill=\"url(#s)\"/></svg>");
+            const fg700 = await sharp("icon.svg").resize(700, 700).png().toBuffer();
+            const fg900 = await sharp("icon.svg").resize(900, 900).png().toBuffer();
+            await sharp(bg1024).composite([{ input: fg900, gravity: "center" }]).png().toFile("assets/icon-only.png");
+            await sharp(bg1024).png().toFile("assets/icon-background.png");
+            await sharp({ create: { width: 1024, height: 1024, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([{ input: fg700, gravity: "center" }]).png().toFile("assets/icon-foreground.png");
+            await sharp(bg2732).composite([{ input: fg900, gravity: "center" }]).png().toFile("assets/splash.png");
+            await sharp(bg2732).composite([{ input: fg900, gravity: "center" }]).png().toFile("assets/splash-dark.png");
+          })();
+          '
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Build Android Debug APK
