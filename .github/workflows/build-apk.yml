@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -87,8 +90,13 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload MAYA CHAT APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: MAYA-CHAT-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish Direct APK Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk MAYA-CHAT.apk
+          if gh release view "latest" >/dev/null 2>&1; then
+            gh release upload "latest" MAYA-CHAT.apk --clobber
+          else
+            gh release create "latest" MAYA-CHAT.apk --title "MAYA CHAT" --notes "MAYA CHAT Android APK" --latest
+          fi
