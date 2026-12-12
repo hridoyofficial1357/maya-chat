@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090b12">
+<title>MAYA CHAT ✦ রিয়েল-টাইম চ্যাট</title>
+<style>
+:root{
+  --rainbow:linear-gradient(135deg,#ff5e84 0%,#ff9f43 22%,#ffd93d 42%,#2ee59d 64%,#38bdf8 82%,#a855f7 100%);
+  --rainbow-ring:conic-gradient(#ff5e84,#ff9f43,#ffd93d,#2ee59d,#38bdf8,#a855f7,#ff5e84);
+  --bubble-mine:linear-gradient(135deg,#4c1d95 0%,#831843 52%,#0f5257 100%);
+  --bg:#090b12;
+  --panel:#111420;
+  --card:#171b2b;
+  --bubble-in:#1e2336;
+  --border:rgba(255,255,255,.09);
+  --text:#f3f5f9;
+  --muted:#9aa3b8;
+  --accent:#38bdf8;
+  --pink:#ff5e84;
+  --mint:#2ee59d;
+  --blue-tick:#5eead4;
+  --danger:#ff5c77;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  background:#05060b;color:var(--text);
+  font-family:"Noto Sans Bengali",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  min-height:100vh;display:flex;justify-content:center;
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+svg{display:block;flex-shrink:0}
+.hidden{display:none!important}
+
+#appShell{
+  width:100%;max-width:520px;min-height:100vh;
+  background:radial-gradient(circle at top right,rgba(168,85,247,.12),transparent 42%),
+             radial-gradient(circle at bottom left,rgba(56,189,248,.10),transparent 45%),var(--bg);
+  position:relative;box-shadow:0 0 50px rgba(0,0,0,.8);overflow-x:hidden;
+}
+.rainbow-bar{
+  height:3px;width:100%;background:var(--rainbow);background-size:200% 200%;
+  animation:prismFlow 6s ease infinite;
+}
+@keyframes prismFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+header{
+  position:sticky;top:0;z-index:10;background:rgba(17,20,32,.92);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--border);
+}
+.header-inner{padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand .logo{font-size:20px;font-weight:900;letter-spacing:.6px;display:flex;align-items:center;gap:8px}
+.logo-text{
+  background:var(--rainbow);background-size:200% 200%;animation:prismFlow 6s ease infinite;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand .sub{color:var(--muted);font-size:11px;margin-top:2px;display:flex;align-items:center;gap:6px}
+.dot-online{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.dot-offline{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
+.header-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;background:var(--card);color:var(--text);
+  border:1px solid var(--border);display:grid;place-items:center;transition:.16s;
+}
+.icon-btn:active{transform:scale(.92)}
+.profile-badge{
+  background:var(--rainbow);color:#080a12;width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;font-weight:900;font-size:15px;cursor:pointer;
+}
+
+.setup-alert{
+  margin:10px 14px 0;padding:10px 12px;border-radius:12px;
+  background:rgba(255,92,119,.12);border:1px solid rgba(255,92,119,.35);
+  color:#ffb4c0;font-size:12px;line-height:1.5;
+}
+
+.page{padding-bottom:88px}
+.search-wrap{padding:12px 14px 6px}
+.search-box{
+  display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--border);border-radius:24px;padding:9px 14px;color:var(--muted);
+}
+.search-box input{width:100%;background:none;border:0;outline:none;font-size:14px;color:var(--text)}
+.chips{display:flex;gap:8px;padding:8px 14px 10px;overflow-x:auto;align-items:center}
+.chip{
+  padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:600;
+  background:var(--card);color:var(--muted);border:1px solid var(--border);white-space:nowrap;
+}
+.chip.active{background:var(--rainbow);color:#080a12;border-color:transparent;font-weight:800}
+
+.contact{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  border-bottom:1px solid rgba(255,255,255,.045);cursor:pointer;transition:background .15s;
+}
+.contact:active{background:rgba(255,255,255,.04)}
+.avatar-wrap{position:relative;flex-shrink:0}
+.avatar{
+  width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);
+  display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;
+}
+.status-dot{
+  position:absolute;bottom:1px;right:1px;width:12px;height:12px;border-radius:50%;
+  background:var(--mint);border:2px solid var(--bg);
+}
+.info{flex:1;min-width:0}
+.info-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px}
+.info-top h3{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time{font-size:11px;color:var(--muted);flex-shrink:0}
+.info-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.preview{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.fab{
+  position:fixed;bottom:86px;right:max(18px, calc(50% - 242px));
+  width:54px;height:54px;border-radius:18px;background:var(--rainbow);
+  color:#080a12;display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(168,85,247,.4);z-index:8;
+}
+.bottom{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:520px;background:rgba(17,20,32,.95);
+  backdrop-filter:blur(16px);display:flex;justify-content:space-around;
+  padding:8px 6px calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);z-index:9;
+}
+.bottom button{
+  color:var(--muted);font-size:11px;font-weight:600;display:flex;
+  flex-direction:column;align-items:center;gap:4px;min-width:58px;padding:4px 8px;border-radius:14px;
+}
+.bottom button .nav-icon{width:44px;height:28px;border-radius:14px;display:grid;place-items:center;transition:.2s}
+.bottom button.active{color:#fff}
+.bottom button.active .nav-icon{background:var(--rainbow);color:#080a12;box-shadow:0 4px 14px rgba(56,189,248,.35)}
+
+.panel{padding:16px}
+.section-title{
+  font-size:12px;letter-spacing:.6px;background:var(--rainbow);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin:14px 0 10px;font-weight:800;display:inline-block;
+}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:12px}
+.status-ring{padding:2.5px;border-radius:50%;background:var(--rainbow-ring)}
+.status-ring.viewed{background:#353b52}
+.status-ring .avatar{width:46px;height:46px;border:2.5px solid var(--bg)}
+
+#chatBox{
+  position:fixed;inset:0;margin:auto;max-width:520px;
+  background:radial-gradient(circle at top left,rgba(255,94,132,.08),transparent 40%),
+             radial-gradient(circle at bottom right,rgba(56,189,248,.08),transparent 40%),var(--bg);
+  display:none;flex-direction:column;z-index:25;
+}
+.chatHeader{
+  background:rgba(17,20,32,.96);padding:10px 12px;display:flex;
+  align-items:center;gap:10px;border-bottom:1px solid var(--border);
+}
+.chatHeader .avatar{width:38px;height:38px;font-size:15px}
+.chatUser{flex:1;min-width:0}
+.chatUser b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatUser small{color:var(--muted);font-size:11.5px;display:block}
+.chatUser small.online{color:var(--mint)}
+#messages{
+  flex:1;padding:14px 12px;overflow-y:auto;
+  background-image:radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);background-size:20px 20px;
+}
+.date-pill{
+  margin:4px auto 14px;width:fit-content;background:var(--card);
+  color:var(--muted);font-size:11px;padding:5px 12px;border-radius:12px;border:1px solid var(--border);
+}
+.msg-row{display:flex;flex-direction:column;margin-bottom:8px;align-items:flex-start}
+.msg-row.mine{align-items:flex-end}
+.msg{
+  background:var(--bubble-in);border:1px solid var(--border);
+  padding:9px 12px 6px;border-radius:16px 16px 16px 4px;
+  max-width:82%;overflow-wrap:anywhere;font-size:14px;line-height:1.45;cursor:pointer;
+}
+.msg-row.mine .msg{
+  background:var(--bubble-mine);border-color:rgba(168,85,247,.38);
+  border-radius:16px 16px 4px 16px;
+}
+.sender-tag{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:3px}
+.reply-quote{
+  background:rgba(0,0,0,.28);border-left:3px solid var(--accent);
+  padding:5px 8px;border-radius:6px;margin-bottom:6px;font-size:12px;color:#dce3f0;
+}
+.reply-quote b{color:var(--accent);display:block;font-size:11px;margin-bottom:2px}
+.msg img.chat-img{max-width:100%;border-radius:10px;display:block;margin-bottom:5px;max-height:240px;object-fit:cover}
+.voice-msg{display:flex;align-items:center;gap:10px;min-width:170px;padding:4px 2px}
+.voice-play{
+  width:32px;height:32px;border-radius:50%;background:var(--rainbow);
+  color:#080a12;font-weight:900;display:grid;place-items:center;flex-shrink:0;
+}
+.voice-bars{flex:1;height:20px;display:flex;align-items:center;gap:2.5px}
+.voice-bars i{display:block;flex:1;background:rgba(255,255,255,.35);border-radius:2px}
+.voice-bars.playing i{background:var(--mint)}
+.msg-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:rgba(255,255,255,.68);margin-top:4px}
+.ticks{font-size:11px;letter-spacing:-1.5px;color:var(--blue-tick)}
+
+.reply-bar{
+  background:var(--panel);border-top:1px solid var(--border);border-left:4px solid var(--pink);
+  padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.reply-bar-text{min-width:0;font-size:12px;color:#d6dce8}
+.reply-bar-text b{color:var(--pink);display:block}
+.reply-bar-text span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.emoji-bar,.attach-bar{
+  background:var(--panel);border-top:1px solid var(--border);
+  padding:10px 12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-around;
+}
+.emoji-bar button{font-size:22px;padding:4px}
+.attach-item{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--text);padding:4px 12px}
+.attach-item span{
+  width:46px;height:46px;border-radius:50%;background:var(--card);
+  color:var(--accent);display:grid;place-items:center;border:1px solid var(--border);
+}
+
+.send-area{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  background:var(--panel);border-top:1px solid var(--border);
+}
+.input-pill{
+  flex:1;display:flex;align-items:center;gap:6px;
+  background:var(--card);border:1px solid var(--border);border-radius:24px;padding:5px 12px;
+}
+.input-pill input{flex:1;min-width:0;background:none;border:0;outline:none;padding:7px 2px;font-size:14px}
+.send-btn{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  background:var(--rainbow);color:#080a12;display:grid;place-items:center;
+}
+.rec-pill{
+  flex:1;background:#2b1622;border:1px solid var(--pink);
+  border-radius:24px;padding:10px 14px;font-size:13px;color:#ff9fb5;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.ai-speak-btn{
+  display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:4px 11px;
+  border-radius:12px;background:rgba(56,189,248,.14);color:var(--accent);
+  border:1px solid rgba(56,189,248,.28);font-size:11.5px;font-weight:700;
+}
+
+.modal{
+  position:fixed;inset:0;background:rgba(4,5,10,.82);backdrop-filter:blur(6px);
+  z-index:40;display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal.open{display:flex}
+.modal-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:20px;max-height:88vh;overflow-y:auto}
+.modal-card h2{
+  background:var(--rainbow);-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-size:19px;font-weight:800;margin-bottom:14px;display:inline-block;
+}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.field input,.field textarea{
+  width:100%;padding:11px 13px;border-radius:12px;background:var(--card);
+  border:1px solid var(--border);outline:none;font-size:14px;
+}
+.btn-primary{width:100%;padding:12px;border-radius:12px;font-weight:800;background:var(--rainbow);color:#080a12}
+.btn-secondary{width:100%;padding:11px;border-radius:12px;font-weight:600;background:var(--card);color:var(--text);margin-top:8px;border:1px solid var(--border)}
+.btn-danger{width:100%;padding:11px;border-radius:12px;font-weight:700;background:rgba(255,92,119,.14);color:var(--danger);border:1px solid rgba(255,92,119,.35)}
+
+.user-pick-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 10px;border-radius:12px;background:var(--card);margin-bottom:6px;cursor:pointer;
+}
+
+#callModal{
+  position:fixed;inset:0;margin:auto;max-width:520px;
+  background:radial-gradient(circle at top,#3b1d6e,#090b12 72%);
+  z-index:50;display:none;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:60px 24px 48px;text-align:center;
+}
+.call-avatar{
+  width:110px;height:110px;border-radius:50%;background:var(--rainbow);color:#080a12;
+  font-size:40px;font-weight:900;display:grid;place-items:center;
+  box-shadow:0 0 0 14px rgba(168,85,247,.16);margin:22px auto;
+}
+.call-controls{display:flex;gap:22px;align-items:center}
+.call-btn{width:56px;height:56px;border-radius:50%;background:var(--card);color:#fff;display:grid;place-items:center;border:1px solid var(--border)}
+.call-btn.active{background:var(--rainbow);color:#080a12}
+.call-btn.end{background:var(--danger);width:64px;height:64px;border:none}
+
+#statusViewer{
+  position:fixed;inset:0;margin:auto;max-width:520px;z-index:55;display:none;
+  flex-direction:column;justify-content:space-between;padding:16px 18px 34px;
+}
+.progress-track{height:3px;background:rgba(255,255,255,.28);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.progress-fill{height:100%;width:0%;background:var(--rainbow)}
+
+#loginScreen{
+  position:fixed;inset:0;background:radial-gradient(circle at top,#2b1548,#090b12 68%);
+  z-index:60;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.loginCard{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:26px 22px}
+.loginCard h1{
+  background:var(--rainbow);-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-size:27px;font-weight:900;margin-bottom:6px;display:inline-block;
+}
+.loginCard p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:18px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);font-size:14px}
+.switch-row:last-child{border-bottom:0}
+.toggle{width:46px;height:25px;border-radius:13px;background:#2f354a;position:relative;transition:.2s}
+.toggle.on{background:var(--rainbow)}
+.toggle::after{content:"";position:absolute;top:3.5px;left:3.5px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on::after{left:24.5px;background:#080a12}
+</style>
+</head>
+<body>
+
+<div id="appShell" class="hidden">
+  <header>
+    <div class="rainbow-bar"></div>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient id="mayaGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff5e84"/>
+                <stop offset="35%" stop-color="#ffd93d"/>
+                <stop offset="70%" stop-color="#2ee59d"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" stroke="url(#mayaGrad)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="logo-text">MAYA CHAT</span>
+        </div>
+        <div class="sub"><span class="dot-online" id="connDot"></span> <span id="connText">লাইভ সার্ভার যুক্ত হচ্ছে...</span></div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnNewStatusQuick" title="নতুন স্ট্যাটাস">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button class="icon-btn" id="btnOpenGroupTop" title="নতুন গ্রুপ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </button>
+        <div class="profile-badge" id="profileBadge">ম</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="setupAlert" class="setup-alert hidden"></div>
+
+  <main class="page">
+    <section id="chatsPage">
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" placeholder="নাম বা মেসেজ খুঁজুন...">
+        </div>
+      </div>
+      <div class="chips" id="chatFilters">
+        <button class="chip active" data-filter="all">সব</button>
+        <button class="chip" data-filter="groups">গ্রুপ</button>
+        <button class="chip" data-filter="dm">ব্যক্তিগত</button>
+      </div>
+      <div id="chatList"></div>
+    </section>
+
+    <section id="statusPage" class="panel hidden">
+      <div class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer" id="btnAddStatus">
+        <div class="avatar-wrap">
+          <div class="avatar" id="myStatusAvatar">ম</div>
+          <div class="status-dot" style="background:var(--rainbow);color:#080a12;width:19px;height:19px;display:grid;place-items:center;font-size:14px;font-weight:900">+</div>
+        </div>
+        <div style="flex:1">
+          <h3 style="font-size:15px">আমার স্ট্যাটাস</h3>
+          <p style="font-size:12px;color:var(--muted)" id="myStatusSub">সবার সাথে স্ট্যাটাস শেয়ার করতে ট্যাপ করুন</p>
+        </div>
+      </div>
+      <div class="section-title">সবার সাম্প্রতিক স্ট্যাটাস</div>
+      <div id="statusList"></div>
+    </section>
+
+    <section id="callsPage" class="panel hidden">
+      <div class="section-title">সাম্প্রতিক কল</div>
+      <div id="callList"></div>
+    </section>
+
+    <section id="aiPage" class="panel hidden">
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div>
+          <h2 style="font-size:17px;margin-bottom:3px;background:var(--rainbow);-webkit-background-clip:text;background-clip:text;color:transparent">মায়া AI বন্ধু</h2>
+          <p style="font-size:12px;color:var(--muted)">লিখুন বা বলুন — মায়া বাংলায় কথা বলে উত্তর দেবে</p>
+        </div>
+        <button class="toggle on" id="toggleAIVoice" title="AI ভয়েস চালু/বন্ধ"></button>
+      </div>
+      <div id="aiMessages" class="card" style="min-height:260px;max-height:48vh;overflow-y:auto"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <button class="icon-btn" id="aiMicBtn" title="বাংলায় কথা বলে প্রশ্ন করুন" style="width:44px;height:44px;color:var(--pink)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <input id="aiInput" placeholder="মায়া AI-কে বাংলায় জিজ্ঞেস করুন..." style="flex:1;padding:12px 14px;border-radius:24px;background:var(--card);border:1px solid var(--border);outline:none;font-size:14px">
+        <button class="send-btn" id="aiSendBtn" title="পাঠান">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section id="settingsPage" class="panel hidden">
+      <div class="card" style="display:flex;align-items:center;gap:14px">
+        <div class="avatar" id="settingsAvatar" style="width:58px;height:58px;font-size:22px;background:var(--rainbow);color:#080a12;font-weight:900">ম</div>
+        <div style="flex:1;min-width:0">
+          <h3 id="settingsName" style="font-size:17px">ইউজার</h3>
+          <p id="settingsPhone" style="font-size:12px;color:var(--accent);margin:2px 0"></p>
+          <p id="settingsAbout" style="font-size:12px;color:var(--muted)"></p>
+        </div>
+        <button class="icon-btn" id="btnEditProfile" title="প্রোফাইল এডিট">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+      </div>
+
+      <div class="section-title">পছন্দসমূহ</div>
+      <div class="card">
+        <div class="switch-row">
+          <span>নোটিফিকেশন সাউন্ড</span>
+          <button class="toggle on" id="toggleSound"></button>
+        </div>
+        <div class="switch-row">
+          <span>মায়া AI বাংলা ভয়েস (কথা বলবে)</span>
+          <button class="toggle on" id="toggleAIVoiceSettings"></button>
+        </div>
+      </div>
+
+      <div class="section-title">অ্যাকাউন্ট</div>
+      <button class="btn-danger" id="btnLogout">লগ আউট করুন</button>
+    </section>
+  </main>
+
+  <button class="fab" id="fabBtn" title="নতুন চ্যাট">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <nav class="bottom">
+    <button class="active" data-page="chats">
+      <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <span>চ্যাট</span>
+    </button>
+    <button data-page="status">
+      <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="14 5"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <span>স্ট্যাটাস</span>
+    </button>
+    <button data-page="calls">
+      <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+      <span>কল</span>
+    </button>
+    <button data-page="ai">
+      <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg></div>
+      <span>মায়া AI</span>
+    </button>
+    <button data-page="settings">
+      <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+      <span>সেটিংস</span>
+    </button>
+  </nav>
+</div>
+
+<!-- CHAT WINDOW -->
+<div id="chatBox">
+  <div class="rainbow-bar"></div>
+  <div class="chatHeader">
+    <button class="icon-btn" id="btnCloseChat" style="background:none;border:none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    </button>
+    <div class="avatar" id="chatAvatar">ম</div>
+    <div class="chatUser">
+      <b id="chatName">চ্যাট</b>
+      <small id="chatSubtitle" class="online">রিয়েল-টাইম সংযুক্ত</small>
+    </div>
+    <button class="icon-btn" id="btnVoiceCall" title="অডিও কল">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </button>
+    <button class="icon-btn" id="btnVideoCall" title="ভিডিও কল">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+    </button>
+  </div>
+
+  <div id="messages"></div>
+
+  <div id="replyBar" class="reply-bar hidden">
+    <div class="reply-bar-text">
+      <b id="replySender">রিপ্লাই</b>
+      <span id="replyPreview"></span>
+    </div>
+    <button id="btnCancelReply" style="color:#aaa;font-size:18px;padding:4px">✕</button>
+  </div>
+
+  <div id="emojiBar" class="emoji-bar hidden">
+    <button>😊</button><button>😂</button><button>❤️</button><button>🌈</button>
+    <button>🔥</button><button>🙏</button><button>🎉</button><button>😍</button>
+    <button>😎</button><button>😭</button><button>💯</button><button>✨</button>
+  </div>
+
+  <div id="attachBar" class="attach-bar hidden">
+    <button class="attach-item" id="btnPickImage">
+      <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+      ছবি
+    </button>
+    <button class="attach-item" id="btnShareLoc">
+      <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+      লোকেশন
+    </button>
+    <button class="attach-item" id="btnStartVoice">
+      <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></span>
+      ভয়েস নোট
+    </button>
+  </div>
+  <input type="file" id="imageInput" accept="image/*" class="hidden">
+
+  <div class="send-area">
+    <div class="input-pill" id="textInputPill">
+      <button id="btnToggleEmoji" style="color:var(--muted);padding:3px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+      </button>
+      <input id="messageInput" placeholder="মেসেজ লিখুন..." autocomplete="off">
+      <button id="btnToggleAttach" style="color:var(--muted);padding:3px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      </button>
+    </div>
+    <div class="rec-pill hidden" id="recordingPill">
+      <span>🔴 ভয়েস রেকর্ড হচ্ছে... <b id="recTimer">0:00</b></span>
+      <button id="btnCancelRec" style="color:#fff;font-size:12px">বাতিল</button>
+    </div>
+    <button class="send-btn" id="btnSendOrMic" title="পাঠান বা রেকর্ড করুন">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="newChatModal">
+  <div class="modal-card">
+    <h2>নতুন চ্যাট শুরু করুন</h2>
+    <div class="field"><label>বন্ধুর মোবাইল নম্বর দিয়ে খুঁজুন</label><input id="newChatPhone" type="tel" placeholder="01XXXXXXXXX" maxlength="16"></div>
+    <div class="field"><label>নাম (নতুন নম্বর হলে)</label><input id="newChatName" placeholder="যেমন: রহিম আহমেদ" maxlength="30"></div>
+    <button class="btn-primary" id="btnCreateChat" style="margin-bottom:14px">চ্যাট শুরু করুন</button>
+    <div class="section-title" style="margin-top:4px">MAYA CHAT ইউজাররা</div>
+    <div id="registeredUsersList" style="max-height:170px;overflow-y:auto"></div>
+    <button class="btn-secondary" data-close="newChatModal">বন্ধ করুন</button>
+  </div>
+</div>
+
+<div class="modal" id="newGroupModal">
+  <div class="modal-card">
+    <h2>নতুন গ্রুপ তৈরি করুন</h2>
+    <div class="field"><label>গ্রুপের নাম</label><input id="newGroupName" placeholder="যেমন: রংধনু আড্ডা" maxlength="32"></div>
+    <div class="field">
+      <label>MAYA CHAT সদস্য বেছে নিন</label>
+      <div id="groupMembersPick" style="max-height:160px;overflow-y:auto;background:var(--card);border-radius:10px;padding:8px"></div>
+    </div>
+    <button class="btn-primary" id="btnCreateGroup">গ্রুপ তৈরি করুন</button>
+    <button class="btn-secondary" data-close="newGroupModal">বাতিল</button>
+  </div>
+</div>
+
+<div class="modal" id="statusModal">
+  <div class="modal-card">
+    <h2>নতুন স্ট্যাটাস দিন</h2>
+    <div class="field"><label>আপনার মনের কথা লিখুন</label><textarea id="statusTextInput" rows="3" placeholder="আজ কেমন যাচ্ছে?" maxlength="140"></textarea></div>
+    <div class="field">
+      <label>রংধনু ব্যাকগ্রাউন্ড কালার</label>
+      <div style="display:flex;gap:10px" id="statusColorPick">
+        <button data-bg="linear-gradient(135deg,#6d28d9,#db2777,#0891b2)" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6d28d9,#db2777,#0891b2);border:2px solid #fff"></button>
+        <button data-bg="linear-gradient(135deg,#be123c,#ea580c)" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#be123c,#ea580c)"></button>
+        <button data-bg="linear-gradient(135deg,#047857,#0284c7)" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#047857,#0284c7)"></button>
+        <button data-bg="linear-gradient(135deg,#4338ca,#9333ea)" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#4338ca,#9333ea)"></button>
+      </div>
+    </div>
+    <button class="btn-primary" id="btnPostStatus">স্ট্যাটাস শেয়ার করুন</button>
+    <button class="btn-secondary" data-close="statusModal">বাতিল</button>
+  </div>
+</div>
+
+<div class="modal" id="profileModal">
+  <div class="modal-card">
+    <h2>প্রোফাইল এডিট করুন</h2>
+    <div class="field"><label>আপনার নাম</label><input id="editNameInput" maxlength="30"></div>
+    <div class="field"><label>আপনার সম্পর্কে (About)</label><input id="editAboutInput" maxlength="60"></div>
+    <button class="btn-primary" id="btnSaveProfile">সেভ করুন</button>
+    <button class="btn-secondary" data-close="profileModal">বাতিল</button>
+  </div>
+</div>
+
+<div class="modal" id="msgActionModal">
+  <div class="modal-card">
+    <h2>মেসেজ অপশন</h2>
+    <button class="btn-primary" id="btnMsgReply" style="margin-bottom:8px">রিপ্লাই দিন</button>
+    <button class="btn-danger hidden" id="btnMsgDelete">মেসেজ ডিলিট করুন</button>
+    <button class="btn-secondary" data-close="msgActionModal">বাতিল</button>
+  </div>
+</div>
+
+<!-- CALLING OVERLAY -->
+<div id="callModal">
+  <div>
+    <p id="callTypeLabel" style="color:var(--accent);font-size:12px;letter-spacing:1.2px">MAYA ভয়েস কল</p>
+    <div class="call-avatar" id="callAvatar">ম</div>
+    <h2 id="callContactName" style="font-size:24px;margin-bottom:6px">নাম</h2>
+    <p id="callStatusText" style="color:var(--muted);font-size:14px">ডেমো কলিং স্ক্রিন...</p>
+  </div>
+  <div class="call-controls">
+    <button class="call-btn" id="btnCallMute" title="মিউট">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+    </button>
+    <button class="call-btn end" id="btnCallEnd" title="কল কাটুন">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+    </button>
+    <button class="call-btn" id="btnCallSpeaker" title="স্পিকার">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- STATUS VIEWER -->
+<div id="statusViewer">
+  <div>
+    <div class="progress-track"><div class="progress-fill" id="statusProgress"></div></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" id="viewerAvatar" style="width:40px;height:40px;font-size:15px">ম</div>
+      <div style="flex:1">
+        <b id="viewerName" style="font-size:15px">নাম</b>
+        <small id="viewerTime" style="display:block;color:rgba(255,255,255,.78);font-size:11px">এইমাত্র</small>
+      </div>
+      <button id="btnCloseViewer" style="font-size:22px;color:#fff;padding:6px">✕</button>
+    </div>
+  </div>
+  <div id="viewerText" style="font-size:23px;font-weight:700;text-align:center;line-height:1.45;padding:20px"></div>
+  <div style="text-align:center;font-size:12px;color:rgba(255,255,255,.72)">বন্ধ করতে ✕ ট্যাপ করুন</div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="loginCard">
+    <h1>MAYA CHAT ✦</h1>
+    <p>আপনার নাম ও মোবাইল নম্বর দিন—সবাই একসাথে রিয়েল-টাইম বাংলা চ্যাট ও স্ট্যাটাস ব্যবহার করতে পারবেন।</p>
+    <form id="loginForm">
+      <div class="field"><label for="userName">আপনার নাম</label><input id="userName" placeholder="আপনার নাম লিখুন" required maxlength="30"></div>
+      <div class="field"><label for="phoneNumber">মোবাইল নম্বর</label><input id="phoneNumber" type="tel" placeholder="01XXXXXXXXX" required maxlength="16"></div>
+      <button class="btn-primary" type="submit" id="btnLoginSubmit" style="margin-top:6px">শুরু করুন</button>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc, setDoc, getDoc, addDoc, deleteDoc,
+  query, where, orderBy, limit, onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCqrOZzAsgYeETfRrD3cMn1mDK9t6lLH9A",
+  authDomain: "free-chat-unlimited-37c27.firebaseapp.com",
+  projectId: "free-chat-unlimited-37c27",
+  storageBucket: "free-chat-unlimited-37c27.firebasestorage.app",
+  messagingSenderId: "685096643494",
+  appId: "1:685096643494:web:60d8b1863c95b4a3b43d67"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const LOCAL_KEY = "maya_chat_live_user_v1";
+const GLOBAL_ROOM_ID = "maya_global_room";
+const AVATAR_GRADIENTS = [
+  "linear-gradient(135deg,#ff5e84,#ff9f43)",
+  "linear-gradient(135deg,#2ee59d,#38bdf8)",
+  "linear-gradient(135deg,#a855f7,#ec4899)",
+  "linear-gradient(135deg,#f59e0b,#ef4444)",
+  "linear-gradient(135deg,#06b6d4,#6366f1)"
+];
+const SVG_SEND = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+const SVG_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>`;
+
+/** @type {any} */
+let currentUser = loadLocalUser();
+let settings = loadLocalSettings();
+/** @type {any[]} */
+let allUsers = [];
+/** @type {any} */
+let globalChatDoc = null;
+/** @type {any[]} */
+let myChatsList = [];
+/** @type {any[]} */
+let liveMessages = [];
+/** @type {any[]} */
+let liveStatuses = [];
+/** @type {any[]} */
+let callHistory = loadLocalCalls();
+let aiMessages = [
+  { text:"হ্যালো! আমি আপনার মায়া AI বন্ধু। বাংলায় যেকোনো প্রশ্ন করুন—আমি কথা বলে উত্তর দেব!", mine:false }
+];
+
+/** @type {string|null} */
+let activeChatId = null;
+let currentFilter = "all";
+/** @type {any} */
+let replyContext = null;
+/** @type {any} */
+let selectedMsg = null;
+let selectedStatusColor = "linear-gradient(135deg,#6d28d9,#db2777,#0891b2)";
+/** @type {any} */
+let recInterval = null;
+let recSeconds = 0;
+/** @type {any} */
+let callTimer = null;
+/** @type {any} */
+let statusTimer = null;
+
+/** @type {any} */
+let unsubGlobal = null;
+/** @type {any} */
+let unsubChats = null;
+/** @type {any} */
+let unsubUsers = null;
+/** @type {any} */
+let unsubStatuses = null;
+/** @type {any} */
+let unsubMessages = null;
+
+/** @param {string} raw */
+function normalizePhone(raw){
+  let p = String(raw || "").replace(/[^\d+]/g, "");
+  if(/^01\d{9}$/.test(p)) p = "+880" + p.slice(1);
+  else if(/^8801\d{9}$/.test(p)) p = "+" + p;
+  return p;
+}
+/** @param {string} seed */
+function pickGrad(seed){
+  let s = 0; for(let i=0;i<seed.length;i++) s += seed.charCodeAt(i);
+  return AVATAR_GRADIENTS[s % AVATAR_GRADIENTS.length];
+}
+function nowTime(){
+  return new Date().toLocaleTimeString("bn-BD", { hour:"2-digit", minute:"2-digit" });
+}
+function loadLocalUser(){
+  try{ return JSON.parse(localStorage.getItem(LOCAL_KEY) || "null"); }catch(e){ return null; }
+}
+/** @param {any} u */
+function saveLocalUser(u){
+  if(u) localStorage.setItem(LOCAL_KEY, JSON.stringify(u));
+  else localStorage.removeItem(LOCAL_KEY);
+}
+function loadLocalSettings(){
+  try{ return { sound:true, aiVoice:true, ...JSON.parse(localStorage.getItem("maya_settings_v1") || "{}") }; }
+  catch(e){ return { sound:true, aiVoice:true }; }
+}
+function saveLocalSettings(){ localStorage.setItem("maya_settings_v1", JSON.stringify(settings)); }
+function loadLocalCalls(){
+  try{ return JSON.parse(localStorage.getItem("maya_calls_v1") || "[]"); }catch(e){ return []; }
+}
+
+/**
+ * @param {boolean} ok
+ * @param {string} msg
+ */
+function setConnStatus(ok, msg){
+  const dot = document.getElementById("connDot");
+  const txt = document.getElementById("connText");
+  if(dot) dot.className = ok ? "dot-online" : "dot-online dot-offline";
+  if(txt) txt.textContent = msg;
+}
+/** @param {string} reason */
+function showSetupHelp(reason){
+  const box = document.getElementById("setupAlert");
+  if(!box) return;
+  box.classList.remove("hidden");
+  box.textContent = "Firebase সেটআপ বাকি: " + reason + " (Firebase Console থেকে Firestore Database ও Anonymous Auth চালু করুন)";
+}
+
+function playPing(){
+  if(!settings.sound) return;
+  try{
+    const AudioCtx = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(640, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(920, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.15);
+  }catch(e){}
+}
+
+/** @param {string} text */
+function speakBangla(text){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const clean = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, "");
+    const u = new SpeechSynthesisUtterance(clean);
+    const voices = window.speechSynthesis.getVoices();
+    const bn = voices.find(/** @param {SpeechSynthesisVoice} v */ v => v.lang === "bn-BD") || voices.find(/** @param {SpeechSynthesisVoice} v */ v => v.lang.startsWith("bn"));
+    if(bn) u.voice = bn;
+    u.lang = bn ? bn.lang : "bn-BD";
+    u.rate = 0.96;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+if("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+/* AUTH & LIVE SYNC */
+async function startAppSession(){
+  const loginScreen = document.getElementById("loginScreen");
+  const appShell = document.getElementById("appShell");
+  if(!currentUser || !currentUser.name || !currentUser.phone){
+    if(loginScreen) loginScreen.style.display = "flex";
+    if(appShell) appShell.classList.add("hidden");
+    return;
+  }
+  if(loginScreen) loginScreen.style.display = "none";
+  if(appShell) appShell.classList.remove("hidden");
+  updateProfileUI();
+  renderCalls();
+  renderAI();
+
+  setConnStatus(false, "Firebase-এ যুক্ত হচ্ছে...");
+  try{
+    if(!auth.currentUser) await signInAnonymously(auth);
+  }catch(err){
+    console.warn("Auth notice:", err);
+  }
+
+  try{
+    await setDoc(doc(db, "users", currentUser.phone), {
+      name: currentUser.name,
+      phone: currentUser.phone,
+      about: currentUser.about || "MAYA CHAT ব্যবহার করছি 🌈",
+      online: true,
+      updatedAtMs: Date.now()
+    }, { merge: true });
+
+    const gRef = doc(db, "chats", GLOBAL_ROOM_ID);
+    const gSnap = await getDoc(gRef);
+    if(!gSnap.exists()){
+      await setDoc(gRef, {
+        id: GLOBAL_ROOM_ID,
+        name: "MAYA CHAT গ্লোবাল আড্ডা 🌈",
+        isGroup: true,
+        members: [],
+        lastMessage: "সবাইকে গ্লোবাল আড্ডায় স্বাগতম!",
+        lastTime: nowTime(),
+        updatedAtMs: Date.now()
+      });
+    }
+    setConnStatus(true, "রিয়েল-টাইম অনলাইন");
+    document.getElementById("setupAlert")?.classList.add("hidden");
+    attachLiveListeners();
+  }catch(/** @type {any} */ err){
+    console.error(err);
+    setConnStatus(false, "সার্ভার পারমিশন নেই");
+    showSetupHelp(err.code || err.message || "Error");
+  }
+}
+
+function detachListeners(){
+  [unsubGlobal, unsubChats, unsubUsers, unsubStatuses, unsubMessages].forEach(/** @param {any} fn */ fn => { if(fn) fn(); });
+  unsubGlobal = unsubChats = unsubUsers = unsubStatuses = unsubMessages = null;
+}
+
+function attachLiveListeners(){
+  detachListeners();
+
+  unsubGlobal = onSnapshot(doc(db, "chats", GLOBAL_ROOM_ID), /** @param {any} snap */ snap => {
+    globalChatDoc = snap.exists() ? { id: snap.id, ...snap.data() } : null;
+    renderChats();
+  });
+
+  unsubChats = onSnapshot(
+    query(collection(db, "chats"), where("members", "array-contains", currentUser.phone)),
+    /** @param {any} snap */ snap => {
+      myChatsList = snap.docs.map(/** @param {any} d */ d => ({ id: d.id, ...d.data() }));
+      renderChats();
+    }
+  );
+
+  unsubUsers = onSnapshot(
+    query(collection(db, "users"), limit(50)),
+    /** @param {any} snap */ snap => {
+      allUsers = snap.docs.map(/** @param {any} d */ d => d.data()).filter(/** @param {any} u */ u => u.phone !== currentUser.phone);
+      renderRegisteredUsers();
+    }
+  );
+
+  unsubStatuses = onSnapshot(
+    query(collection(db, "statuses"), orderBy("createdAtMs", "desc"), limit(25)),
+    /** @param {any} snap */ snap => {
+      liveStatuses = snap.docs.map(/** @param {any} d */ d => ({ id: d.id, ...d.data() }));
+      renderStatuses();
+    }
+  );
+}
+
+document.getElementById("loginForm")?.addEventListener("submit", /** @param {SubmitEvent} e */ async e => {
+  e.preventDefault();
+  const name = (/** @type {HTMLInputElement} */ (document.getElementById("userName"))).value.trim();
+  const phone = normalizePhone((/** @type {HTMLInputElement} */ (document.getElementById("phoneNumber"))).value.trim());
+  if(!name || phone.length < 6){ alert("সঠিক নাম ও মোবাইল নম্বর দিন।"); return; }
+  currentUser = { name, phone, about:"MAYA CHAT ব্যবহার করছি 🌈" };
+  saveLocalUser(currentUser);
+  startAppSession();
+});
+
+function updateProfileUI(){
+  const initial = (currentUser.name.trim()[0] || "ম").toUpperCase();
+  const pb = document.getElementById("profileBadge");
+  const ms = document.getElementById("myStatusAvatar");
+  const sa = document.getElementById("settingsAvatar");
+  const sn = document.getElementById("settingsName");
+  const sp = document.getElementById("settingsPhone");
+  const sab = document.getElementById("settingsAbout");
+  if(pb) pb.textContent = initial;
+  if(ms) ms.textContent = initial;
+  if(sa) sa.textContent = initial;
+  if(sn) sn.textContent = currentUser.name;
+  if(sp) sp.textContent = currentUser.phone;
+  if(sab) sab.textContent = currentUser.about || "MAYA CHAT ব্যবহার করছি";
+  document.getElementById("toggleSound")?.classList.toggle("on", settings.sound);
+  document.getElementById("toggleAIVoice")?.classList.toggle("on", settings.aiVoice);
+  document.getElementById("toggleAIVoiceSettings")?.classList.toggle("on", settings.aiVoice);
+}
+
+/* PAGE NAVIGATION */
+/** @param {string} page */
+function switchPage(page){
+  document.querySelectorAll("main section").forEach(/** @param {Element} s */ s => s.classList.add("hidden"));
+  const target = document.getElementById(page + "Page");
+  if(target) target.classList.remove("hidden");
+  document.querySelectorAll("[data-page]").forEach(/** @param {Element} b */ b => {
+    b.classList.toggle("active", (/** @type {HTMLElement} */ (b)).dataset.page === page);
+  });
+  document.getElementById("fabBtn")?.classList.toggle("hidden", page !== "chats");
+}
+document.querySelectorAll("[data-page]").forEach(/** @param {Element} btn */ btn => {
+  btn.addEventListener("click", () => {
+    const p = (/** @type {HTMLElement} */ (btn)).dataset.page;
+    if(p) switchPage(p);
+  });
+});
+document.getElementById("profileBadge")?.addEventListener("click", () => switchPage("settings"));
+
+/* CHAT DISPLAY NAME & LIST */
+/** @param {any} chat */
+function getChatDisplayName(chat){
+  if(chat.isGroup) return chat.name || "গ্রুপ চ্যাট";
+  const otherPhone = (chat.members || []).find(/** @param {string} p */ p => p !== currentUser.phone) || currentUser.phone;
+  return (chat.memberNames && chat.memberNames[otherPhone]) || otherPhone;
+}
+
+function getCombinedChats(){
+  const map = new Map();
+  if(globalChatDoc) map.set(globalChatDoc.id, globalChatDoc);
+  myChatsList.forEach(/** @param {any} c */ c => map.set(c.id, c));
+  return [...map.values()].sort(/** @param {any} a @param {any} b */ (a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+}
+
+function renderChats(){
+  const list = document.getElementById("chatList");
+  const searchEl = /** @type {HTMLInputElement|null} */ (document.getElementById("searchInput"));
+  if(!list || !searchEl) return;
+  const q = searchEl.value.trim().toLowerCase();
+  list.innerHTML = "";
+
+  const chats = getCombinedChats().filter(/** @param {any} c */ c => {
+    if(currentFilter === "groups" && !c.isGroup) return false;
+    if(currentFilter === "dm" && c.isGroup) return false;
+    if(!q) return true;
+    const title = getChatDisplayName(c).toLowerCase();
+    return title.includes(q) || (c.lastMessage || "").toLowerCase().includes(q);
+  });
+
+  if(!chats.length){
+    const empty = document.createElement("div");
+    empty.style.cssText = "padding:40px 20px;text-align:center;color:#9aa3b8;font-size:14px";
+    empty.textContent = "কোনো চ্যাট নেই। ＋ বাটনে ট্যাপ করে বন্ধুকে খুঁজুন!";
+    list.appendChild(empty);
+    return;
+  }
+
+  chats.forEach(/** @param {any} chat */ chat => {
+    const title = getChatDisplayName(chat);
+    const row = document.createElement("div");
+    row.className = "contact";
+
+    const avWrap = document.createElement("div");
+    avWrap.className = "avatar-wrap";
+    const av = document.createElement("div");
+    av.className = "avatar";
+    av.style.background = pickGrad(title);
+    av.textContent = chat.isGroup ? "গ্রু" : (title[0] || "?").toUpperCase();
+    avWrap.appendChild(av);
+    const dot = document.createElement("div");
+    dot.className = "status-dot";
+    avWrap.appendChild(dot);
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const top = document.createElement("div");
+    top.className = "info-top";
+    const h3 = document.createElement("h3");
+    h3.textContent = title;
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = chat.lastTime || "";
+    top.append(h3, time);
+
+    const bot = document.createElement("div");
+    bot.className = "info-bottom";
+    const prev = document.createElement("p");
+    prev.className = "preview";
+    prev.textContent = chat.lastMessage || "কথা শুরু করতে ট্যাপ করুন";
+    bot.appendChild(prev);
+
+    info.append(top, bot);
+    row.append(avWrap, info);
+    row.addEventListener("click", () => openChat(chat.id));
+    list.appendChild(row);
+  });
+}
+
+document.getElementById("searchInput")?.addEventListener("input", renderChats);
+document.querySelectorAll("#chatFilters .chip").forEach(/** @param {Element} chip */ chip => {
+  chip.addEventListener("click", () => {
+    currentFilter = (/** @type {HTMLElement} */ (chip)).dataset.filter || "all";
+    document.querySelectorAll("#chatFilters .chip").forEach(/** @param {Element} c */ c => c.classList.toggle("active", c === chip));
+    renderChats();
+  });
+});
+
+/* OPEN & LISTEN TO LIVE MESSAGES */
+/** @param {string} chatId */
+function openChat(chatId){
+  activeChatId = chatId;
+  const chat = getCombinedChats().find(/** @param {any} c */ c => c.id === chatId);
+  const title = chat ? getChatDisplayName(chat) : "চ্যাট";
+
+  const av = document.getElementById("chatAvatar");
+  if(av){
+    av.textContent = chat && chat.isGroup ? "গ্রু" : (title[0] || "ম").toUpperCase();
+    av.style.background = pickGrad(title);
+  }
+  const chatNameEl = document.getElementById("chatName");
+  const subEl = document.getElementById("chatSubtitle");
+  if(chatNameEl) chatNameEl.textContent = title;
+  if(subEl) subEl.textContent = chat && chat.isGroup
+    ? (chat.id === GLOBAL_ROOM_ID ? "সবার জন্য ওপেন রুম" : `${(chat.members || []).length} জন সদস্য`)
+    : "রিয়েল-টাইম সংযুক্ত";
+
+  cancelReply();
+  const chatBox = document.getElementById("chatBox");
+  if(chatBox) chatBox.style.display = "flex";
+  document.getElementById("messageInput")?.focus();
+
+  if(unsubMessages) unsubMessages();
+  unsubMessages = onSnapshot(
+    query(collection(db, "chats", chatId, "messages"), orderBy("createdAtMs", "asc")),
+    /** @param {any} snap */ snap => {
+      const prevLen = liveMessages.length;
+      liveMessages = snap.docs.map(/** @param {any} d */ d => ({ id: d.id, ...d.data() }));
+      renderMessages();
+      if(liveMessages.length > prevLen && prevLen > 0){
+        const newest = liveMessages[liveMessages.length - 1];
+        if(newest.senderPhone !== currentUser.phone) playPing();
+      }
+    }
+  );
+}
+
+function closeChat(){
+  if(unsubMessages){ unsubMessages(); unsubMessages = null; }
+  liveMessages = [];
+  const chatBox = document.getElementById("chatBox");
+  if(chatBox) chatBox.style.display = "none";
+  document.getElementById("emojiBar")?.classList.add("hidden");
+  document.getElementById("attachBar")?.classList.add("hidden");
+  stopVoiceRecording(false);
+  activeChatId = null;
+}
+document.getElementById("btnCloseChat")?.addEventListener("click", closeChat);
+
+function renderMessages(){
+  const box = document.getElementById("messages");
+  if(!box) return;
+  box.innerHTML = "";
+  const chat = getCombinedChats().find(/** @param {any} c */ c => c.id === activeChatId);
+  const isGroup = chat ? chat.isGroup : false;
+
+  const pill = document.createElement("div");
+  pill.className = "date-pill";
+  pill.textContent = "MAYA CHAT ✦ রিয়েল-টাইম লাইভ";
+  box.appendChild(pill);
+
+  liveMessages.forEach(/** @param {any} m */ m => {
+    const isMine = m.senderPhone === currentUser.phone;
+    const row = document.createElement("div");
+    row.className = "msg-row" + (isMine ? " mine" : "");
+
+    const bubble = document.createElement("div");
+    bubble.className = "msg";
+    bubble.addEventListener("click", () => openMsgOptions(m));
+
+    if(isGroup && !isMine){
+      const st = document.createElement("div");
+      st.className = "sender-tag";
+      st.textContent = m.senderName || m.senderPhone;
+      bubble.appendChild(st);
+    }
+
+    if(m.replyTo){
+      const rq = document.createElement("div");
+      rq.className = "reply-quote";
+      const rb = document.createElement("b");
+      rb.textContent = m.replyTo.sender;
+      const rs = document.createElement("span");
+      rs.textContent = m.replyTo.text;
+      rq.append(rb, rs);
+      bubble.appendChild(rq);
+    }
+
+    if(m.type === "image" && m.mediaUrl){
+      const img = document.createElement("img");
+      img.className = "chat-img";
+      img.src = m.mediaUrl;
+      img.alt = "শেয়ার করা ছবি";
+      bubble.appendChild(img);
+    } else if(m.type === "voice"){
+      const vm = document.createElement("div");
+      vm.className = "voice-msg";
+      const playBtn = document.createElement("button");
+      playBtn.className = "voice-play";
+      playBtn.textContent = "▶";
+      const bars = document.createElement("div");
+      bars.className = "voice-bars";
+      [8,14,18,10,16,12,19,9,15,11].forEach(/** @param {number} h */ h => {
+        const bar = document.createElement("i");
+        bar.style.height = h + "px";
+        bars.appendChild(bar);
+      });
+      const dur = document.createElement("span");
+      dur.style.fontSize = "11px";
+      dur.textContent = m.duration || "0:03";
+      playBtn.addEventListener("click", /** @param {MouseEvent} e */ e => {
+        e.stopPropagation();
+        playBtn.textContent = "⏸";
+        bars.classList.add("playing");
+        setTimeout(() => { playBtn.textContent = "▶"; bars.classList.remove("playing"); }, 2200);
+      });
+      vm.append(playBtn, bars, dur);
+      bubble.appendChild(vm);
+    } else {
+      const txt = document.createElement("div");
+      txt.textContent = m.text;
+      bubble.appendChild(txt);
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "msg-meta";
+    const t = document.createElement("span");
+    t.textContent = m.time || "";
+    meta.appendChild(t);
+    if(isMine){
+      const ticks = document.createElement("span");
+      ticks.className = "ticks";
+      ticks.textContent = "✓✓";
+      meta.appendChild(ticks);
+    }
+    bubble.appendChild(meta);
+    row.appendChild(bubble);
+    box.appendChild(row);
+  });
+
+  box.scrollTop = box.scrollHeight;
+}
+
+/** @param {any} payload */
+async function sendMessageToFirestore(payload){
+  if(!activeChatId) return;
+  const chatId = activeChatId;
+  const t = nowTime();
+  const data = {
+    senderPhone: currentUser.phone,
+    senderName: currentUser.name,
+    time: t,
+    createdAtMs: Date.now(),
+    replyTo: replyContext ? { ...replyContext } : null,
+    ...payload
+  };
+  cancelReply();
+  try{
+    await addDoc(collection(db, "chats", chatId, "messages"), data);
+    const preview = payload.type === "image" ? "📷 ছবি" : payload.type === "voice" ? "🎤 ভয়েস নোট" : payload.text;
+    await setDoc(doc(db, "chats", chatId), {
+      lastMessage: `${currentUser.name}: ${preview}`,
+      lastTime: t,
+      updatedAtMs: Date.now()
+    }, { merge: true });
+    playPing();
+  }catch(err){
+    alert("মেসেজ পাঠানো যায়নি। Firebase Firestore চালু আছে কি না দেখুন।");
+  }
+}
+
+/* INPUT, EMOJI, IMAGE, VOICE */
+const msgInput = /** @type {HTMLInputElement} */ (document.getElementById("messageInput"));
+const sendOrMic = document.getElementById("btnSendOrMic");
+/** @param {boolean} isSend */
+function setSendBtnIcon(isSend){ if(sendOrMic) sendOrMic.innerHTML = isSend ? SVG_SEND : SVG_MIC; }
+
+msgInput?.addEventListener("input", () => setSendBtnIcon(Boolean(msgInput.value.trim())));
+msgInput?.addEventListener("keydown", /** @param {KeyboardEvent} e */ e => { if(e.key === "Enter" && msgInput.value.trim()) sendTextMessage(); });
+
+function sendTextMessage(){
+  const text = msgInput.value.trim();
+  if(!text) return;
+  msgInput.value = "";
+  setSendBtnIcon(false);
+  document.getElementById("emojiBar")?.classList.add("hidden");
+  document.getElementById("attachBar")?.classList.add("hidden");
+  sendMessageToFirestore({ type:"text", text });
+}
+
+sendOrMic?.addEventListener("click", () => {
+  if(msgInput.value.trim()) sendTextMessage();
+  else if(recInterval) stopVoiceRecording(true);
+  else startVoiceRecording();
+});
+
+document.getElementById("btnToggleEmoji")?.addEventListener("click", () => {
+  document.getElementById("attachBar")?.classList.add("hidden");
+  document.getElementById("emojiBar")?.classList.toggle("hidden");
+});
+document.querySelectorAll("#emojiBar button").forEach(/** @param {Element} btn */ btn => {
+  btn.addEventListener("click", () => { msgInput.value += btn.textContent || ""; setSendBtnIcon(true); msgInput.focus(); });
+});
+
+document.getElementById("btnToggleAttach")?.addEventListener("click", () => {
+  document.getElementById("emojiBar")?.classList.add("hidden");
+  document.getElementById("attachBar")?.classList.toggle("hidden");
+});
+document.getElementById("btnPickImage")?.addEventListener("click", () => {
+  document.getElementById("attachBar")?.classList.add("hidden");
+  document.getElementById("imageInput")?.click();
+});
+document.getElementById("imageInput")?.addEventListener("change", /** @this {HTMLInputElement} */ function(){
+  const file = this.files && this.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = /** @param {ProgressEvent<FileReader>} ev */ ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 460;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressed = canvas.toDataURL("image/jpeg", 0.62);
+      if(compressed.length > 750000){ alert("ছবিটি অনেক বড়। ছোট ছবি বেছে নিন।"); return; }
+      sendMessageToFirestore({ type:"image", mediaUrl:compressed, text:"ছবি" });
+    };
+    img.src = String(ev.target?.result || "");
+  };
+  reader.readAsDataURL(file);
+  this.value = "";
+});
+
+document.getElementById("btnShareLoc")?.addEventListener("click", () => {
+  document.getElementById("attachBar")?.classList.add("hidden");
+  sendMessageToFirestore({ type:"location", text:"📍 লাইভ লোকেশন (বাংলাদেশ)" });
+});
+document.getElementById("btnStartVoice")?.addEventListener("click", () => {
+  document.getElementById("attachBar")?.classList.add("hidden");
+  startVoiceRecording();
+});
+
+function startVoiceRecording(){
+  if(recInterval) return;
+  recSeconds = 0;
+  document.getElementById("textInputPill")?.classList.add("hidden");
+  document.getElementById("recordingPill")?.classList.remove("hidden");
+  const rt = document.getElementById("recTimer");
+  if(rt) rt.textContent = "0:00";
+  setSendBtnIcon(true);
+  recInterval = setInterval(() => {
+    recSeconds++;
+    if(rt) rt.textContent = `${Math.floor(recSeconds/60)}:${String(recSeconds%60).padStart(2,"0")}`;
+  }, 1000);
+}
+/** @param {boolean} send */
+function stopVoiceRecording(send){
+  if(!recInterval) return;
+  clearInterval(recInterval); recInterval = null;
+  document.getElementById("recordingPill")?.classList.add("hidden");
+  document.getElementById("textInputPill")?.classList.remove("hidden");
+  setSendBtnIcon(Boolean(msgInput.value.trim()));
+  if(send){
+    const dur = `${Math.floor(recSeconds/60)}:${String(Math.max(1, recSeconds%60)).padStart(2,"0")}`;
+    sendMessageToFirestore({ type:"voice", text:"ভয়েস মেসেজ", duration:dur });
+  }
+}
+document.getElementById("btnCancelRec")?.addEventListener("click", () => stopVoiceRecording(false));
+
+/* REPLY & DELETE */
+/** @param {any} msg */
+function openMsgOptions(msg){
+  selectedMsg = msg;
+  const delBtn = document.getElementById("btnMsgDelete");
+  delBtn?.classList.toggle("hidden", msg.senderPhone !== currentUser.phone);
+  document.getElementById("msgActionModal")?.classList.add("open");
+}
+document.getElementById("btnMsgReply")?.addEventListener("click", () => {
+  if(selectedMsg){
+    replyContext = {
+      sender: selectedMsg.senderPhone === currentUser.phone ? "আপনি" : (selectedMsg.senderName || "বন্ধু"),
+      text: selectedMsg.type === "image" ? "📷 ছবি" : selectedMsg.type === "voice" ? "🎤 ভয়েস মেসেজ" : selectedMsg.text
+    };
+    const rs = document.getElementById("replySender");
+    const rp = document.getElementById("replyPreview");
+    if(rs) rs.textContent = replyContext.sender;
+    if(rp) rp.textContent = replyContext.text;
+    document.getElementById("replyBar")?.classList.remove("hidden");
+    msgInput.focus();
+  }
+  closeModal("msgActionModal");
+});
+document.getElementById("btnMsgDelete")?.addEventListener("click", async () => {
+  if(selectedMsg && activeChatId){
+    await deleteDoc(doc(db, "chats", activeChatId, "messages", selectedMsg.id));
+  }
+  closeModal("msgActionModal");
+});
+function cancelReply(){ replyContext = null; document.getElementById("replyBar")?.classList.add("hidden"); }
+document.getElementById("btnCancelReply")?.addEventListener("click", cancelReply);
+
+/* NEW DM CHAT & REGISTERED USERS */
+/**
+ * @param {string} friendPhone
+ * @param {string} friendName
+ */
+async function startDM(friendPhone, friendName){
+  const norm = normalizePhone(friendPhone);
+  if(!norm || norm === currentUser.phone){ alert("অন্য কোনো মোবাইল নম্বর দিন।"); return; }
+  const dmId = [currentUser.phone, norm].sort().join("__");
+  await setDoc(doc(db, "chats", dmId), {
+    id: dmId,
+    isGroup: false,
+    members: [currentUser.phone, norm],
+    memberNames: {
+      [currentUser.phone]: currentUser.name,
+      [norm]: friendName || norm
+    },
+    updatedAtMs: Date.now()
+  }, { merge: true });
+  closeModal("newChatModal");
+  openChat(dmId);
+}
+
+function renderRegisteredUsers(){
+  const box = document.getElementById("registeredUsersList");
+  if(!box) return;
+  box.innerHTML = "";
+  if(!allUsers.length){
+    box.innerHTML = `<p style="font-size:12px;color:var(--muted);padding:8px 0">এখনো অন্য কোনো ইউজার লগইন করেননি। বন্ধুকে আপনার অ্যাপের লিংক পাঠান!</p>`;
+    return;
+  }
+  allUsers.forEach(/** @param {any} u */ u => {
+    const item = document.createElement("div");
+    item.className = "user-pick-item";
+    const left = document.createElement("div");
+    const b = document.createElement("b");
+    b.style.cssText = "font-size:14px;display:block";
+    b.textContent = u.name;
+    const sm = document.createElement("small");
+    sm.style.cssText = "color:var(--muted);font-size:11.5px";
+    sm.textContent = u.phone;
+    left.append(b, sm);
+    const btn = document.createElement("span");
+    btn.style.cssText = "font-size:12px;color:var(--accent);font-weight:700";
+    btn.textContent = "চ্যাট →";
+    item.append(left, btn);
+    item.addEventListener("click", () => startDM(u.phone, u.name));
+    box.appendChild(item);
+  });
+}
+
+document.getElementById("fabBtn")?.addEventListener("click", () => {
+  renderRegisteredUsers();
+  document.getElementById("newChatModal")?.classList.add("open");
+});
+document.getElementById("btnCreateChat")?.addEventListener("click", () => {
+  const phoneEl = /** @type {HTMLInputElement} */ (document.getElementById("newChatPhone"));
+  const nameEl = /** @type {HTMLInputElement} */ (document.getElementById("newChatName"));
+  const phone = phoneEl.value.trim();
+  const name = nameEl.value.trim();
+  if(!phone){ alert("বন্ধুর মোবাইল নম্বর দিন।"); return; }
+  phoneEl.value = "";
+  nameEl.value = "";
+  startDM(phone, name);
+});
+
+/* CREATE REAL-TIME GROUP */
+document.getElementById("btnOpenGroupTop")?.addEventListener("click", () => {
+  const box = document.getElementById("groupMembersPick");
+  if(!box) return;
+  box.innerHTML = "";
+  if(!allUsers.length){
+    box.innerHTML = `<p style="font-size:12px;color:var(--muted)">অন্য ইউজাররা অ্যাপে ঢুকলে এখানে লিস্ট দেখা যাবে।</p>`;
+  } else {
+    allUsers.forEach(/** @param {any} u */ u => {
+      const lbl = document.createElement("label");
+      lbl.style.cssText = "display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:13.5px;cursor:pointer";
+      const chk = document.createElement("input");
+      chk.type = "checkbox"; chk.value = u.phone; chk.checked = true;
+      lbl.append(chk, document.createTextNode(`${u.name} (${u.phone})`));
+      box.appendChild(lbl);
+    });
+  }
+  document.getElementById("newGroupModal")?.classList.add("open");
+});
+
+document.getElementById("btnCreateGroup")?.addEventListener("click", async () => {
+  const grpInput = /** @type {HTMLInputElement} */ (document.getElementById("newGroupName"));
+  const name = grpInput.value.trim();
+  if(!name){ alert("গ্রুপের একটি নাম লিখুন।"); return; }
+  const picked = [...document.querySelectorAll("#groupMembersPick input:checked")].map(/** @param {Element} i */ i => (/** @type {HTMLInputElement} */ (i)).value);
+  const members = [...new Set([currentUser.phone, ...picked])];
+  const grpId = "grp_" + Date.now();
+  await setDoc(doc(db, "chats", grpId), {
+    id: grpId, name, isGroup: true, members,
+    lastMessage: `${currentUser.name} গ্রুপ তৈরি করেছেন`,
+    lastTime: nowTime(), updatedAtMs: Date.now()
+  });
+  grpInput.value = "";
+  closeModal("newGroupModal");
+  openChat(grpId);
+});
+
+/* REAL-TIME STATUS */
+function renderStatuses(){
+  const list = document.getElementById("statusList");
+  if(!list) return;
+  list.innerHTML = "";
+  const mine = liveStatuses.find(/** @param {any} s */ s => s.phone === currentUser.phone);
+  const sub = document.getElementById("myStatusSub");
+  if(sub) sub.textContent = mine ? mine.text : "সবার সাথে স্ট্যাটাস শেয়ার করতে ট্যাপ করুন";
+
+  if(!liveStatuses.length){
+    list.innerHTML = `<p style="font-size:13px;color:var(--muted)">এখনো কোনো স্ট্যাটাস নেই।</p>`;
+    return;
+  }
+  liveStatuses.forEach(/** @param {any} st */ st => {
+    const row = document.createElement("div");
+    row.className = "contact"; row.style.padding = "11px 2px";
+    const ring = document.createElement("div");
+    ring.className = "status-ring";
+    const av = document.createElement("div");
+    av.className = "avatar"; av.style.background = pickGrad(st.name || "S");
+    av.textContent = (st.name[0] || "স").toUpperCase();
+    ring.appendChild(av);
+
+    const info = document.createElement("div"); info.className = "info";
+    const h3 = document.createElement("h3");
+    h3.textContent = st.phone === currentUser.phone ? "আমার স্ট্যাটাস" : st.name;
+    const p = document.createElement("p"); p.className = "preview";
+    p.textContent = st.time || "এইমাত্র";
+    info.append(h3, p);
+    row.append(ring, info);
+    row.addEventListener("click", () => viewStatus(st));
+    list.appendChild(row);
+  });
+}
+
+/** @param {any} st */
+function viewStatus(st){
+  const viewer = document.getElementById("statusViewer");
+  if(!viewer) return;
+  viewer.style.background = st.bg || "linear-gradient(135deg,#6d28d9,#db2777,#0891b2)";
+  viewer.style.display = "flex";
+  const va = document.getElementById("viewerAvatar");
+  const vn = document.getElementById("viewerName");
+  const vt = document.getElementById("viewerTime");
+  const vtxt = document.getElementById("viewerText");
+  if(va) va.textContent = (st.name[0] || "স").toUpperCase();
+  if(vn) vn.textContent = st.phone === currentUser.phone ? "আমার স্ট্যাটাস" : st.name;
+  if(vt) vt.textContent = st.time || "";
+  if(vtxt) vtxt.textContent = st.text;
+
+  const bar = document.getElementById("statusProgress");
+  if(bar){
+    bar.style.transition = "none"; bar.style.width = "0%";
+    setTimeout(() => { bar.style.transition = "width 4s linear"; bar.style.width = "100%"; }, 30);
+  }
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(closeStatusViewer, 4100);
+}
+function closeStatusViewer(){
+  clearTimeout(statusTimer);
+  const viewer = document.getElementById("statusViewer");
+  if(viewer) viewer.style.display = "none";
+}
+document.getElementById("btnCloseViewer")?.addEventListener("click", closeStatusViewer);
+document.getElementById("btnAddStatus")?.addEventListener("click", () => document.getElementById("statusModal")?.classList.add("open"));
+document.getElementById("btnNewStatusQuick")?.addEventListener("click", () => document.getElementById("statusModal")?.classList.add("open"));
+document.querySelectorAll("#statusColorPick button").forEach(/** @param {Element} btn */ btn => {
+  btn.addEventListener("click", () => {
+    const htmlBtn = /** @type {HTMLElement} */ (btn);
+    selectedStatusColor = htmlBtn.dataset.bg || selectedStatusColor;
+    document.querySelectorAll("#statusColorPick button").forEach(/** @param {Element} b */ b => {
+      (/** @type {HTMLElement} */ (b)).style.border = b === btn ? "2px solid #fff" : "none";
+    });
+  });
+});
+document.getElementById("btnPostStatus")?.addEventListener("click", async () => {
+  const input = /** @type {HTMLTextAreaElement} */ (document.getElementById("statusTextInput"));
+  const txt = input.value.trim();
+  if(!txt) return;
+  await addDoc(collection(db, "statuses"), {
+    phone: currentUser.phone, name: currentUser.name, text: txt,
+    bg: selectedStatusColor, time: nowTime(), createdAtMs: Date.now()
+  });
+  input.value = "";
+  closeModal("statusModal");
+  switchPage("status");
+});
+
+/* CALLING SCREEN */
+/** @param {string} type */
+function startCall(type){
+  const chat = getCombinedChats().find(/** @param {any} c */ c => c.id === activeChatId);
+  const name = chat ? getChatDisplayName(chat) : "বন্ধু";
+  const lbl = document.getElementById("callTypeLabel");
+  const av = document.getElementById("callAvatar");
+  const cname = document.getElementById("callContactName");
+  const st = document.getElementById("callStatusText");
+  const modal = document.getElementById("callModal");
+  if(lbl) lbl.textContent = type === "video" ? "MAYA ভিডিও কল (ডেমো)" : "MAYA ভয়েস কল (ডেমো)";
+  if(av) av.textContent = (name[0] || "ম").toUpperCase();
+  if(cname) cname.textContent = name;
+  if(st) st.textContent = "রিং হচ্ছে...";
+  if(modal) modal.style.display = "flex";
+
+  let secs = 0; clearInterval(callTimer);
+  setTimeout(() => {
+    if(!modal || modal.style.display !== "flex") return;
+    callTimer = setInterval(() => {
+      secs++;
+      if(st) st.textContent = `${String(Math.floor(secs/60)).padStart(2,"0")}:${String(secs%60).padStart(2,"0")}`;
+    }, 1000);
+  }, 1600);
+
+  callHistory.unshift({ name, type, time: nowTime() });
+  localStorage.setItem("maya_calls_v1", JSON.stringify(callHistory.slice(0, 20)));
+  renderCalls();
+}
+document.getElementById("btnVoiceCall")?.addEventListener("click", () => startCall("audio"));
+document.getElementById("btnVideoCall")?.addEventListener("click", () => startCall("video"));
+document.getElementById("btnCallEnd")?.addEventListener("click", () => {
+  clearInterval(callTimer);
+  const modal = document.getElementById("callModal");
+  if(modal) modal.style.display = "none";
+});
+document.getElementById("btnCallMute")?.addEventListener("click", /** @this {HTMLElement} */ function(){ this.classList.toggle("active"); });
+document.getElementById("btnCallSpeaker")?.addEventListener("click", /** @this {HTMLElement} */ function(){ this.classList.toggle("active"); });
+
+function renderCalls(){
+  const list = document.getElementById("callList");
+  if(!list) return;
+  list.innerHTML = "";
+  if(!callHistory.length){ list.innerHTML = `<p style="font-size:13px;color:var(--muted)">এখনো কোনো কল হিস্ট্রি নেই।</p>`; return; }
+  callHistory.forEach(/** @param {any} c */ c => {
+    const card = document.createElement("div"); card.className = "contact"; card.style.padding = "12px 4px";
+    const av = document.createElement("div"); av.className = "avatar"; av.style.background = pickGrad(c.name);
+    av.textContent = (c.name[0] || "ক").toUpperCase();
+    const info = document.createElement("div"); info.className = "info";
+    const h3 = document.createElement("h3"); h3.textContent = c.name;
+    const p = document.createElement("p"); p.className = "preview"; p.textContent = `আউটগোয়িং · ${c.time}`;
+    info.append(h3, p);
+    card.append(av, info);
+    list.appendChild(card);
+  });
+}
+
+/* MAYA AI ASSISTANT */
+function renderAI(){
+  const box = document.getElementById("aiMessages");
+  if(!box) return;
+  box.innerHTML = "";
+  aiMessages.forEach(/** @param {any} m */ m => {
+    const row = document.createElement("div"); row.className = "msg-row" + (m.mine ? " mine" : "");
+    const b = document.createElement("div"); b.className = "msg";
+    const t = document.createElement("div"); t.textContent = m.text;
+    b.appendChild(t);
+    if(!m.mine){
+      const sb = document.createElement("button"); sb.className = "ai-speak-btn"; sb.textContent = "🔊 শুনুন";
+      sb.addEventListener("click", /** @param {MouseEvent} e */ e => { e.stopPropagation(); speakBangla(m.text); });
+      b.appendChild(sb);
+    }
+    row.appendChild(b); box.appendChild(row);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+/** @param {string} q */
+function getBanglaAIReply(q){
+  const l = q.toLowerCase();
+  if(l.includes("সালাম") || l.includes("হ্যালো") || l.includes("হাই") || l.includes("hi") || l.includes("hello"))
+    return `ওয়ালাইকুম আসসালাম ${currentUser.name}! আমি MAYA CHAT-এর মায়া AI বন্ধু। কীভাবে সাহায্য করতে পারি?`;
+  if(l.includes("কেমন আছ")) return "আমি একদম ভালো আছি! আশা করি আপনিও ভালো আছেন।";
+  if(l.includes("সময়") || l.includes("কটা বাজে") || l.includes("time")) return `এখন সময় হলো ${nowTime()}।`;
+  if(l.includes("তারিখ") || l.includes("আজ কি বার"))
+    return `আজকের তারিখ: ${new Date().toLocaleDateString("bn-BD", { weekday:"long", year:"numeric", month:"long", day:"numeric" })}।`;
+  if(l.includes("তোমার নাম") || l.includes("তুমি কে")) return "আমার নাম মায়া AI বন্ধু!";
+  if(l.includes("ধন্যবাদ") || l.includes("thanks")) return "আপনাকেও অনেক ধন্যবাদ!";
+  return `আপনি বলেছেন: "${q}"। দারুণ! আরও কিছু জানতে চাইলে বলুন।`;
+}
+
+function sendAI(){
+  const input = /** @type {HTMLInputElement} */ (document.getElementById("aiInput"));
+  const q = input.value.trim();
+  if(!q) return;
+  input.value = "";
+  aiMessages.push({ text:q, mine:true });
+  renderAI();
+  setTimeout(() => {
+    const ans = getBanglaAIReply(q);
+    aiMessages.push({ text:ans, mine:false });
+    renderAI();
+    if(settings.aiVoice) speakBangla(ans);
+    else playPing();
+  }, 500);
+}
+document.getElementById("aiSendBtn")?.addEventListener("click", sendAI);
+document.getElementById("aiInput")?.addEventListener("keydown", /** @param {KeyboardEvent} e */ e => { if(e.key === "Enter") sendAI(); });
+document.getElementById("aiMicBtn")?.addEventListener("click", () => {
+  const SR = /** @type {any} */ (window).SpeechRecognition || /** @type {any} */ (window).webkitSpeechRecognition;
+  if(!SR){ alert("আপনার ব্রাউজারে বাংলা ভয়েস টাইপিং সাপোর্ট করছে না।"); return; }
+  const rec = new SR(); rec.lang = "bn-BD";
+  const micBtn = document.getElementById("aiMicBtn");
+  if(micBtn){ micBtn.style.background = "var(--danger)"; micBtn.style.color = "#fff"; }
+  rec.onresult = /** @param {any} e */ e => {
+    const aiIn = /** @type {HTMLInputElement} */ (document.getElementById("aiInput"));
+    aiIn.value = e.results[0][0].transcript;
+    sendAI();
+  };
+  rec.onend = () => {
+    if(micBtn){ micBtn.style.background = "var(--card)"; micBtn.style.color = "var(--pink)"; }
+  };
+  rec.start();
+});
+
+/* SETTINGS */
+document.getElementById("btnEditProfile")?.addEventListener("click", () => {
+  (/** @type {HTMLInputElement} */ (document.getElementById("editNameInput"))).value = currentUser.name;
+  (/** @type {HTMLInputElement} */ (document.getElementById("editAboutInput"))).value = currentUser.about || "";
+  document.getElementById("profileModal")?.classList.add("open");
+});
+document.getElementById("btnSaveProfile")?.addEventListener("click", async () => {
+  const n = (/** @type {HTMLInputElement} */ (document.getElementById("editNameInput"))).value.trim();
+  const a = (/** @type {HTMLInputElement} */ (document.getElementById("editAboutInput"))).value.trim();
+  if(n) currentUser.name = n;
+  currentUser.about = a || "MAYA CHAT ব্যবহার করছি 🌈";
+  saveLocalUser(currentUser);
+  updateProfileUI();
+  closeModal("profileModal");
+  await setDoc(doc(db, "users", currentUser.phone), { name: currentUser.name, about: currentUser.about }, { merge: true });
+});
+
+document.getElementById("toggleSound")?.addEventListener("click", () => { settings.sound = !settings.sound; saveLocalSettings(); updateProfileUI(); });
+function toggleAIVoiceHandler(){
+  settings.aiVoice = !settings.aiVoice;
+  if(!settings.aiVoice && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  saveLocalSettings(); updateProfileUI();
+}
+document.getElementById("toggleAIVoice")?.addEventListener("click", toggleAIVoiceHandler);
+document.getElementById("toggleAIVoiceSettings")?.addEventListener("click", toggleAIVoiceHandler);
+
+document.getElementById("btnLogout")?.addEventListener("click", () => {
+  if(confirm("লগ আউট করতে চান?")){
+    detachListeners();
+    currentUser = null;
+    saveLocalUser(null);
+    startAppSession();
+  }
+});
+
+/** @param {string} id */
+function closeModal(id){ document.getElementById(id)?.classList.remove("open"); }
+document.querySelectorAll("[data-close]").forEach(/** @param {Element} btn */ btn => {
+  btn.addEventListener("click", () => {
+    const id = (/** @type {HTMLElement} */ (btn)).dataset.close;
+    if(id) closeModal(id);
+  });
+});
+
+startAppSession();
+</script>
+</body>
+</html>
